@@ -7,7 +7,7 @@
 // dark, the windows show the real weather, and the office decorates for the season.
 // Hover anyone to see what they're working on; click them to go to their terminal.
 import { View, div as plainDiv, svg as plainSvg } from "gpui-kit";
-import { div, svg, setZoom } from "./zoom.js";
+import { div, svg, setZoom, setCalm } from "./zoom.js";
 import { agents, terminals, spaces, panes, shared, run, setAgentOrder, settings, props, layout } from "herdr";
 import * as A from "./art.js";
 import * as D from "./decor.js";
@@ -268,6 +268,8 @@ export default class Office extends View {
     setAgentOrder(list.map((a) => a.address));
 
     A.setScale(3);
+    // The sidebar copy holds still (see zoom.js); the big office (props.max) animates.
+    setCalm(!props()?.max);
     const deskCount = Math.max(MIN_DESKS, here.length, ...Object.values(this.desk).map((i) => i + 1));
     const zoom = Math.min(1, real.width / (this.geometry(Infinity, 250, deskCount).room + 32));
     setZoom(zoom);
