@@ -33,6 +33,9 @@ herdr.d.ts
 /mods/pane/
 /mods/peek/
 /mods/picker/
+/mods/sheet-pane/
+/mods/sheet-side/
+/mods/sheet-tabs/
 /mods/prompt/
 /mods/spaces/
 /mods/tabs/
