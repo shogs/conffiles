@@ -59,7 +59,8 @@
             "px": 90
           },
           "min": 60,
-          "max": 260
+          "max": 260,
+          "hidden": true
         },
         {
           "id": "sidebar-footer",
@@ -144,7 +145,7 @@
         }
       ],
       "size": {
-        "px": 782
+        "px": 760
       },
       "min": 240,
       "max": 100000,

@@ -81,7 +81,6 @@
     "ctrl-s \\": "pane.split:down",
     "ctrl-s c": "tab.new",
     "ctrl-s n": "tab.next",
-    "ctrl-s s": "tab.next",
     "ctrl-s p": "panel-rail.pin-files",
     "ctrl-s z": "pane.zoom",
     "ctrl-s x": "pane.close",
