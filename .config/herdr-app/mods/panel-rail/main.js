@@ -1,8 +1,9 @@
 // The side panel's buttons as a strip down the window's right edge: an icon and a
-// sideways label per panel (Files, Changes). Click to show that panel, again to hide it; right-click
+// sideways label per panel (Files, Changes, Admin). Click to show that panel, again to hide it; right-click
 // to choose the side it opens on (left of the tabs or right). Open panels on one side stack.
 // Like the tab bar it replaces, it remembers each space's open panels and restores them on switching.
-// panel-rail.files and panel-rail.changes (keys) open that panel and give it the keyboard;
+// panel-rail.files, panel-rail.changes and panel-rail.admin (keys) open that panel and give it the keyboard
+// (admin: its terminal; pressed from the admin terminal, it closes the panel and goes back);
 // panel-rail.spaces shows the Spaces sidebar and gives it the keyboard.
 // It also shows each space's pinned view (mods/my-pinned-panes, pins.js) on switching, and
 // panel-rail.pinned (keys) opens or closes it for the shown space; panel-rail.pin pins
@@ -32,7 +33,13 @@ function find(node, id) {
 const PANELS = [
   { id: "files", mod: "my-files", icon: "mods/files/file.svg", label: "files", w: 12.33, h: 26.79 },
   { id: "changes", mod: "my-changes", icon: "mods/changes/changes.svg", label: "changes", w: 12.33, h: 50.86 },
+  // The manager agent's terminal (mods/my-admin): one app-wide terminal named herdr-admin.
+  { id: "admin", mod: "my-admin", icon: "mods/my-workspace-chrome/terminal.svg", label: "admin", w: 12.33, h: 36.72 },
 ];
+
+// The Admin panel's terminal has the keyboard (its block names it herdr-admin; mods/my-admin
+// keeps its address in shared "admin.terminal").
+const isAdmin = (f) => Boolean(f?.terminal && !f.pane && (f.terminal === "herdr-admin" || f.terminal === shared("admin.terminal")));
 
 // The side a panel opens on: shared "panels.side" (kept across restarts, set from the rail's
 // right-click menu and the panels' own ⇄), right unless set.
@@ -138,6 +145,9 @@ export default class PanelRail extends View {
 
   // close-tab (cmd-w in glass): tab.close, unless it's the space's last tab.
   closeTab() {
+    // Not from the Admin panel's terminal (a layout block, not in the tab): cmd-w there would close
+    // the tab beside it.
+    if (isAdmin(focused())) return;
     const tab = focused()?.tab;
     if (tab && blocksClose({ tab })) return;
     run("tab.close", {});
@@ -223,6 +233,13 @@ export default class PanelRail extends View {
 
   // A hidden panel's mod takes no commands: show it, then ask it for the keyboard until it has started.
   focusPanel(panel, cx) {
+    const f = focused();
+    if (panel.id === "admin" && isAdmin(f)) {
+      this.setOpen("admin", false);
+      cx.notify();
+      if (this.lastPane) run("pane.focus", { pane: this.lastPane });
+      return;
+    }
     this.setOpen(panel.id, true);
     cx.notify();
     for (const ms of [0, 120, 300]) cx.timer.after(ms, () => run(`${panel.mod}.focus`));
@@ -277,7 +294,7 @@ export default class PanelRail extends View {
   render() {
     const t = theme();
     const root = layout();
-    const enabled = shared("workspace.panels") ?? ["files", "changes"];
+    const enabled = [...new Set([...(shared("workspace.panels") ?? ["files", "changes"]), "admin"])];
     const space = spaces().find(s => s.active);
     // The tab pane last used, for going right from the pinned view, and the pinned pane last used
     // (shared "pinned.last"), for coming into it (my-pinned-panes).

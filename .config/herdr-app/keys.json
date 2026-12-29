@@ -121,6 +121,8 @@
     "ctrl-s e": "panel-rail.files",
     "ctrl-a g": "panel-rail.changes",
     "ctrl-s g": "panel-rail.changes",
+    "ctrl-a m": "panel-rail.admin",
+    "ctrl-s m": "panel-rail.admin",
     "ctrl-a i": "panel-rail.pinned",
     "ctrl-s i": "panel-rail.pinned",
     "ctrl-a ,": "tab.rename",
