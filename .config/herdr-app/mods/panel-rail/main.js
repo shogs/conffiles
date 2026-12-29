@@ -166,7 +166,7 @@ export default class PanelRail extends View {
   // Where the keyboard has been, most recent first: a tab pane ("p:<pane>") or a pinned pane
   // ("t:<terminal>"), for last-pane. Runs on every render, which focus changes cause.
   remember(f) {
-    const place = f?.pane ? `p:${f.pane}` : f?.terminal && visible().some(x => x.terminal === f.terminal) ? `t:${f.terminal}` : null;
+    const place = f?.pane ? `p:${f.pane}` : isAdmin(f) ? "t:herdr-admin" : f?.terminal && visible().some(x => x.terminal === f.terminal) ? `t:${f.terminal}` : null;
     if (!place || this.history?.[0] === place) return;
     this.history = [place, ...(this.history ?? []).filter(x => x !== place)].slice(0, 20);
   }
@@ -178,6 +178,7 @@ export default class PanelRail extends View {
     const here = new Set([
       ...panes().filter(p => p.tab === f?.tab).map(p => `p:${p.pane}`),
       ...visible().filter(x => !z || x.terminal === z).map(x => `t:${x.terminal}`),
+      ...(this.opened().includes("admin") ? ["t:herdr-admin"] : []),
     ]);
     const to = (this.history ?? []).slice(1).find(x => here.has(x));
     if (!to) return;
@@ -191,6 +192,13 @@ export default class PanelRail extends View {
   go(direction, cx) {
     const f = focused(), z = zoomOf();
     const shown = visible().filter(x => !z || x.terminal === z), i = shown.findIndex(x => x.terminal === f?.terminal);
+    // From the Admin panel's terminal (a layout block, where pane.go fails): left or right to the
+    // shown tab's pane used last (else its first).
+    if (isAdmin(f)) {
+      const tab = panes().filter(p => p.tab === f.tab && !p.mod), last = tab.find(p => p.pane === this.lastPane) ?? tab[0];
+      if ((direction === "left" || direction === "right") && last) run("pane.focus", { pane: last.pane });
+      return;
+    }
     if (f?.pane || i < 0) return run("pane.go", { direction });
     if (direction === "up" || direction === "down") {
       const to = shown[i + (direction === "down" ? 1 : -1)];

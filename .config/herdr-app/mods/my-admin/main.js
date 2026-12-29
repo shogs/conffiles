@@ -93,6 +93,11 @@ export default class Admin extends View {
     const before = JSON.stringify(this.info);
     this.info = info;
     const address = info?.state === "live" ? info.address : null;
+    // A new terminal (started, restarted) after this copy's first look: any admin block already in
+    // the layout was placed before it existed and never attached (blocks don't retry), so fixLayout
+    // takes the blocks out and puts them back.
+    if (this.polled && address && address !== this.seen) this.replace = true;
+    this.seen = address; this.polled = true;
     if (shared(ADDRESS) !== address) setShared(ADDRESS, address);
     if (JSON.stringify(info) !== before) cx.notify();
   }
@@ -107,15 +112,19 @@ export default class Admin extends View {
       const column = find(root, `admin-${side}`);
       if (!column) continue;
       const term = find(column, `admin-${side}-term`), idle = find(column, `admin-${side}-idle`);
-      if (live !== Boolean(term)) wrong.push(side);
+      if (live !== Boolean(term) || (live && this.replace)) wrong.push(side);
       if (idle && Boolean(idle.hidden) !== live) run(live ? "layout.hide" : "layout.show", { id: idle.id });
     }
     if (!wrong.length) return;
+    // Replacing takes two passes: out now, back in on the next poll (a block that leaves and comes
+    // back in one layout.set keeps its id and isn't attached again).
+    const putBack = !this.replace;
+    this.replace = false;
     const copy = JSON.parse(JSON.stringify(root));
     for (const side of wrong) {
       const column = find(copy, `admin-${side}`);
       column.children = column.children.filter((c) => c.id !== `admin-${side}-term`);
-      if (live) column.children.push({ id: `admin-${side}-term`, type: "block", content: { terminal: NAME } });
+      if (live && putBack) column.children.push({ id: `admin-${side}-term`, type: "block", content: { terminal: NAME } });
     }
     run("layout.set", { layout: copy });
   }
@@ -141,13 +150,18 @@ export default class Admin extends View {
   // ↻: end the agent and start it again with agent.json as it is now.
   async restart(cx) {
     this.busy = "restarting"; cx.notify();
-    if (this.live()) {
-      await hc(["kill", NAME]).catch(() => null);
-      for (let i = 0; i < 20 && (await lookup())?.state === "live"; i++) await new Promise((r) => cx.timer.after(150, () => r()));
+    try {
+      if (this.live()) {
+        await hc(["kill", NAME]).catch(() => null);
+        for (let i = 0; i < 20 && (await lookup())?.state === "live"; i++) await new Promise((r) => cx.timer.after(150, () => r()));
+      }
+      await this.poll(cx);
+      setShared(STARTING, 0);
+      await this.start(cx);
+    } finally {
+      // start() returns early when the old agent is still live (a slow kill) or another start runs.
+      this.busy = null; cx.notify();
     }
-    await this.poll(cx);
-    setShared(STARTING, 0);
-    await this.start(cx);
   }
 
   focusTerminal(cx) {
