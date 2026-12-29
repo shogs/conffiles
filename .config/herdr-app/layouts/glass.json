@@ -211,6 +211,60 @@
                         }
                       },
                       "hidden": true
+                    },
+                    {
+                      "id": "admin-left",
+                      "type": "column",
+                      "children": [
+                        {
+                          "id": "admin-left-head",
+                          "type": "block",
+                          "content": {
+                            "mod": "my-admin",
+                            "props": {
+                              "side": "left"
+                            }
+                          },
+                          "size": {
+                            "px": 42
+                          }
+                        },
+                        {
+                          "id": "admin-left-idle",
+                          "type": "block",
+                          "content": {
+                            "mod": "my-admin",
+                            "props": {
+                              "side": "left",
+                              "idle": true
+                            }
+                          },
+                          "hidden": true
+                        },
+                        {
+                          "id": "admin-left-term",
+                          "type": "block",
+                          "content": {
+                            "terminal": "herdr-admin"
+                          }
+                        }
+                      ],
+                      "size": {
+                        "weight": 1
+                      },
+                      "hidden": true,
+                      "background": "background",
+                      "border": {
+                        "width": 1,
+                        "color": "border"
+                      },
+                      "radius": 10,
+                      "focus": {
+                        "border": {
+                          "width": 1,
+                          "color": "accent"
+                        }
+                      }
                     }
                   ],
                   "size": {
@@ -281,6 +335,60 @@
                         "weight": 1.0275012254714966
                       },
                       "hidden": true
+                    },
+                    {
+                      "id": "admin-right",
+                      "type": "column",
+                      "children": [
+                        {
+                          "id": "admin-right-head",
+                          "type": "block",
+                          "content": {
+                            "mod": "my-admin",
+                            "props": {
+                              "side": "right"
+                            }
+                          },
+                          "size": {
+                            "px": 42
+                          }
+                        },
+                        {
+                          "id": "admin-right-idle",
+                          "type": "block",
+                          "content": {
+                            "mod": "my-admin",
+                            "props": {
+                              "side": "right",
+                              "idle": true
+                            }
+                          },
+                          "hidden": true
+                        },
+                        {
+                          "id": "admin-right-term",
+                          "type": "block",
+                          "content": {
+                            "terminal": "herdr-admin"
+                          }
+                        }
+                      ],
+                      "size": {
+                        "weight": 1
+                      },
+                      "hidden": true,
+                      "background": "background",
+                      "border": {
+                        "width": 1,
+                        "color": "border"
+                      },
+                      "radius": 10,
+                      "focus": {
+                        "border": {
+                          "width": 1,
+                          "color": "accent"
+                        }
+                      }
                     }
                   ],
                   "size": {
