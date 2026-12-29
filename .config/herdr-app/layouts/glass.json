@@ -145,7 +145,7 @@
         }
       ],
       "size": {
-        "px": 760
+        "px": 997
       },
       "min": 240,
       "max": 100000,
@@ -239,6 +239,9 @@
                               "idle": true
                             }
                           },
+                          "size": {
+                            "weight": 8
+                          },
                           "hidden": true
                         },
                         {
@@ -252,7 +255,6 @@
                       "size": {
                         "weight": 1
                       },
-                      "hidden": true,
                       "background": "background",
                       "border": {
                         "width": 1,
@@ -272,7 +274,6 @@
                   },
                   "min": 220,
                   "max": 900,
-                  "hidden": true,
                   "gap": 8
                 },
                 {
@@ -362,6 +363,9 @@
                               "side": "right",
                               "idle": true
                             }
+                          },
+                          "size": {
+                            "weight": 10
                           },
                           "hidden": true
                         },
